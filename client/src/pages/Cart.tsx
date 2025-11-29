@@ -1,12 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import { products } from "@/lib/mockData";
+import { useStore } from "@/lib/store";
 import { Trash2, Ticket } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Cart() {
-  // Mock cart items
+  const { products } = useStore();
+  
+  // Mock cart items (taking first 3 products from store)
   const cartItems = products.slice(0, 3);
   const total = cartItems.reduce((acc, item) => acc + item.price, 0);
 
@@ -24,7 +26,7 @@ export default function Cart() {
           </div>
 
           {/* Items */}
-          {cartItems.map((item) => (
+          {cartItems.length > 0 ? cartItems.map((item) => (
             <div key={item.id} className="p-4 bg-card rounded-xl border shadow-sm space-y-4">
               {/* Shop Header */}
               <div className="flex items-center gap-2">
@@ -52,7 +54,9 @@ export default function Cart() {
                 </div>
               </div>
             </div>
-          ))}
+          )) : (
+            <div className="p-8 text-center text-muted-foreground">Keranjang kosong</div>
+          )}
         </div>
 
         {/* Summary */}
@@ -70,7 +74,7 @@ export default function Cart() {
 
              <div className="space-y-2">
                <div className="flex justify-between text-sm">
-                 <span className="text-muted-foreground">Total Harga (3 barang)</span>
+                 <span className="text-muted-foreground">Total Harga ({cartItems.length} barang)</span>
                  <span>Rp{total.toLocaleString('id-ID')}</span>
                </div>
                <div className="flex justify-between text-sm">

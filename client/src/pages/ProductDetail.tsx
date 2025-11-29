@@ -1,5 +1,5 @@
 import { useRoute } from "wouter";
-import { products } from "@/lib/mockData";
+import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -17,6 +17,7 @@ import { useState } from "react";
 
 export default function ProductDetail() {
   const [match, params] = useRoute("/product/:id");
+  const { products } = useStore();
   const product = products.find(p => p.id === params?.id);
   const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);

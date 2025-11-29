@@ -12,6 +12,7 @@ import Profile from "@/pages/Profile";
 import SellerDashboard from "@/pages/SellerDashboard";
 import Auth from "@/pages/Auth";
 import NotFound from "@/pages/not-found";
+import { StoreProvider } from "@/lib/store";
 
 function Router() {
   const [location] = useLocation();
@@ -41,10 +42,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <StoreProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </StoreProvider>
     </QueryClientProvider>
   );
 }

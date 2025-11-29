@@ -1,4 +1,5 @@
-import { products, categories } from "@/lib/mockData";
+import { useStore } from "@/lib/store";
+import { categories } from "@/lib/mockData";
 import ProductCard from "@/components/product/ProductCard";
 import * as Icons from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,8 @@ import {
 } from "@/components/ui/carousel";
 
 export default function Home() {
+  const { products } = useStore();
+
   return (
     <div className="pb-20 md:pb-8 space-y-6">
       {/* Hero Banner */}
@@ -134,10 +137,12 @@ export default function Home() {
         </div>
         
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4">
-          {/* Repeating products to fill the grid */}
-          {[...products, ...products, ...products].map((product, i) => (
-            <ProductCard key={`${product.id}-${i}`} product={product} />
-          ))}
+          {/* Display products from store */}
+          {products.length > 0 ? products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          )) : (
+            <div className="col-span-full text-center py-10 text-muted-foreground">Tidak ada produk</div>
+          )}
         </div>
 
         <div className="mt-8 text-center">
