@@ -13,6 +13,8 @@ import SellerDashboard from "@/pages/SellerDashboard";
 import Checkout from "@/pages/Checkout";
 import Auth from "@/pages/Auth";
 import NotFound from "@/pages/not-found";
+import StoreProfile from "@/pages/StoreProfile";
+import Chat from "@/pages/Chat";
 import { StoreProvider } from "@/lib/store";
 
 function Router() {
@@ -20,10 +22,11 @@ function Router() {
   
   // Hide Navbar/BottomNav on auth pages
   const isAuthPage = location.startsWith("/auth");
+  const isChatPage = location.startsWith("/chat");
 
   return (
     <>
-      {!isAuthPage && <Navbar />}
+      {!isAuthPage && !isChatPage && <Navbar />}
       <main>
         <Switch>
           <Route path="/" component={Home} />
@@ -33,10 +36,12 @@ function Router() {
           <Route path="/profile" component={Profile} />
           <Route path="/seller" component={SellerDashboard} />
           <Route path="/auth" component={Auth} />
+          <Route path="/store/:id" component={StoreProfile} />
+          <Route path="/chat" component={Chat} />
           <Route component={NotFound} />
         </Switch>
       </main>
-      {!isAuthPage && <BottomNav />}
+      {!isAuthPage && !isChatPage && <BottomNav />}
     </>
   );
 }

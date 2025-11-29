@@ -9,6 +9,7 @@ interface UserProfile {
   memberLevel: string;
   walletBalance: number;
   coins: number;
+  address: string;
   contactInfo: {
     address: string;
     phone: string;

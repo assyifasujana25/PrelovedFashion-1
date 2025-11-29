@@ -25,6 +25,7 @@ import { useState } from "react";
 
 export default function Home() {
   const { products, searchQuery, setSearchQuery, user, updateUser } = useStore();
+  const [sortBy, setSortBy] = useState<'default' | 'cheapest' | 'bestselling'>('default');
   const [isFooterEditOpen, setIsFooterEditOpen] = useState(false);
   
   // Temp state for footer editing
@@ -48,7 +49,15 @@ export default function Home() {
   const filteredProducts = products.filter(p => 
     p.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
     p.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  ).sort((a, b) => {
+    if (sortBy === 'cheapest') {
+      return a.price - b.price;
+    }
+    if (sortBy === 'bestselling') {
+      return b.sold - a.sold;
+    }
+    return 0;
+  });
 
   return (
     <div className="pb-20 md:pb-0 space-y-8 bg-[#fdfbf7]">
@@ -117,8 +126,22 @@ export default function Home() {
             {searchQuery ? `Hasil Pencarian: "${searchQuery}"` : "Rekomendasi Vintage"}
           </h2>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="rounded-full text-xs border-primary/20 text-primary hover:bg-primary/5">Terlaris</Button>
-            <Button variant="outline" size="sm" className="rounded-full text-xs border-primary/20 text-primary hover:bg-primary/5">Termurah</Button>
+            <Button 
+              variant={sortBy === 'bestselling' ? "default" : "outline"} 
+              size="sm" 
+              className={`rounded-full text-xs border-primary/20 ${sortBy === 'bestselling' ? 'bg-primary text-primary-foreground' : 'text-primary hover:bg-primary/5'}`}
+              onClick={() => setSortBy(sortBy === 'bestselling' ? 'default' : 'bestselling')}
+            >
+              Terlaris
+            </Button>
+            <Button 
+              variant={sortBy === 'cheapest' ? "default" : "outline"} 
+              size="sm" 
+              className={`rounded-full text-xs border-primary/20 ${sortBy === 'cheapest' ? 'bg-primary text-primary-foreground' : 'text-primary hover:bg-primary/5'}`}
+              onClick={() => setSortBy(sortBy === 'cheapest' ? 'default' : 'cheapest')}
+            >
+              Termurah
+            </Button>
           </div>
         </div>
         

@@ -1,4 +1,4 @@
-import { useRoute, useLocation } from "wouter";
+import { useRoute, useLocation, Link } from "wouter";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -162,20 +162,28 @@ export default function ProductDetail() {
 
           {/* Seller Info */}
           <div className="flex items-center gap-4 p-4 border rounded-xl">
-            <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center">
-              <Store className="w-6 h-6 text-primary" />
+            <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center overflow-hidden">
+               <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=100&auto=format&fit=crop" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <h3 className="font-bold text-sm">Fashion Preloved JKT</h3>
+              <h3 className="font-bold text-sm">Vintage Vault Official</h3>
               <div className="text-xs text-muted-foreground flex items-center gap-2">
-                <span>Online 5 menit lalu</span>
+                <span className="text-green-600 font-medium">Online</span>
                 <span>•</span>
                 <span>Jakarta Selatan</span>
               </div>
             </div>
-            <Button variant="outline" size="sm" className="rounded-full">
-              Kunjungi Toko
-            </Button>
+            <Link href="/store/1">
+              <Button variant="outline" size="sm" className="rounded-full border-primary text-primary hover:bg-primary/10">
+                <Store className="w-4 h-4 mr-2" />
+                Kunjungi Toko
+              </Button>
+            </Link>
+            <Link href="/chat">
+              <Button variant="secondary" size="icon" className="rounded-full bg-secondary/50">
+                <MessageCircle className="w-4 h-4 text-primary" />
+              </Button>
+            </Link>
           </div>
 
           {/* Description */}
@@ -194,9 +202,11 @@ export default function ProductDetail() {
 
       {/* Sticky Bottom Action Bar for Mobile */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t p-3 flex items-center gap-3 z-50 pb-safe">
-        <Button variant="outline" size="icon" className="shrink-0 border-primary text-primary">
-          <MessageCircle className="w-5 h-5" />
-        </Button>
+        <Link href="/chat">
+          <Button variant="outline" size="icon" className="shrink-0 border-primary text-primary">
+            <MessageCircle className="w-5 h-5" />
+          </Button>
+        </Link>
         <Button variant="outline" size="icon" className="shrink-0 border-primary text-primary" onClick={() => addToCart(product, selectedSize, quantity)}>
           <ShoppingCart className="w-5 h-5" />
         </Button>

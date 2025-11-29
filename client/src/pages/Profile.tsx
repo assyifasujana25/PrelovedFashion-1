@@ -34,8 +34,18 @@ import { useState } from "react";
 import { format } from "date-fns";
 import ProductCard from "@/components/product/ProductCard";
 
+import { isToday, isThisMonth, isThisYear, parseISO } from "date-fns";
+
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 export default function Profile() {
-  const { user, updateUser, orders } = useStore();
+  const { user, updateUser, orders, confirmOrder } = useStore();
   const [name, setName] = useState(user.name);
   const [username, setUsername] = useState(user.username);
   const [avatar, setAvatar] = useState(user.avatar);
@@ -43,9 +53,19 @@ export default function Profile() {
   const [walletBalance, setWalletBalance] = useState(user.walletBalance.toString());
   const [coins, setCoins] = useState(user.coins.toString());
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [orderFilter, setOrderFilter] = useState<'all' | 'today' | 'month' | 'year'>('all');
 
   // State for view dialogs
   const [viewDialog, setViewDialog] = useState<'favorites' | 'lastViewed' | null>(null);
+
+  const filteredOrders = orders.filter(order => {
+    if (orderFilter === 'all') return true;
+    const orderDate = parseISO(order.date);
+    if (orderFilter === 'today') return isToday(orderDate);
+    if (orderFilter === 'month') return isThisMonth(orderDate);
+    if (orderFilter === 'year') return isThisYear(orderDate);
+    return true;
+  });
 
   const handleSave = () => {
     updateUser({ 
@@ -58,8 +78,6 @@ export default function Profile() {
     });
     setIsEditOpen(false);
   };
-
-  const { confirmOrder } = useStore();
 
   return (
     <div className="container mx-auto px-4 pb-24 md:pb-8 pt-6 space-y-6 bg-[#fdfbf7] min-h-screen">
@@ -184,45 +202,65 @@ export default function Profile() {
       </div>
 
       {/* Recent Orders List */}
-      {orders.length > 0 && (
-        <div className="bg-white rounded-xl border border-primary/10 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-primary/10 bg-secondary/20">
-            <h3 className="font-bold text-sm text-primary">Riwayat Pesanan Terbaru</h3>
-          </div>
-          <div className="divide-y divide-primary/10">
-            {orders.slice(0, 3).map((order) => (
-              <div key={order.id} className="p-4 space-y-3 hover:bg-secondary/10 transition-colors">
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{format(new Date(order.date), 'dd MMM yyyy, HH:mm')}</span>
-                  <span className="font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">{order.status}</span>
-                </div>
-                <div className="flex gap-3">
-                  <div className="w-16 h-16 bg-secondary/20 rounded-md overflow-hidden shrink-0 border border-primary/10">
-                    <img src={order.items[0].image} className="w-full h-full object-cover" />
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+           <h3 className="font-bold text-lg font-display flex items-center gap-2">
+             <ShoppingBag className="w-5 h-5" /> Riwayat Pesanan
+           </h3>
+           <Select value={orderFilter} onValueChange={(v: any) => setOrderFilter(v)}>
+             <SelectTrigger className="w-[130px] h-8 text-xs bg-white">
+               <SelectValue placeholder="Filter" />
+             </SelectTrigger>
+             <SelectContent>
+               <SelectItem value="all">Semua</SelectItem>
+               <SelectItem value="today">Hari Ini</SelectItem>
+               <SelectItem value="month">Bulan Ini</SelectItem>
+               <SelectItem value="year">Tahun Ini</SelectItem>
+             </SelectContent>
+           </Select>
+        </div>
+
+        {filteredOrders.length > 0 ? (
+          <div className="bg-white rounded-xl border border-primary/10 shadow-sm overflow-hidden">
+            <div className="divide-y divide-primary/10">
+              {filteredOrders.map((order) => (
+                <div key={order.id} className="p-4 space-y-3 hover:bg-secondary/10 transition-colors">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>{format(new Date(order.date), 'dd MMM yyyy, HH:mm')}</span>
+                    <span className="font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">{order.status}</span>
                   </div>
-                  <div className="flex-1">
-                    <p className="font-bold font-display text-sm line-clamp-1 text-primary">{order.items[0].title}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{order.items.length > 1 ? `+ ${order.items.length - 1} produk lainnya` : `Variasi: ${order.items[0].selectedSize}`}</p>
-                <div className="flex items-center justify-between pt-2 mt-1">
-                  <span className="text-xs text-muted-foreground">Total Belanja</span>
-                  <span className="font-bold text-sm text-primary">Rp{order.total.toLocaleString('id-ID')}</span>
+                  <div className="flex gap-3">
+                    <div className="w-16 h-16 bg-secondary/20 rounded-md overflow-hidden shrink-0 border border-primary/10">
+                      <img src={order.items[0].image} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-bold font-display text-sm line-clamp-1 text-primary">{order.items[0].title}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{order.items.length > 1 ? `+ ${order.items.length - 1} produk lainnya` : `Variasi: ${order.items[0].selectedSize}`}</p>
+                      <div className="flex items-center justify-between pt-2 mt-1">
+                        <span className="text-xs text-muted-foreground">Total Belanja</span>
+                        <span className="font-bold text-sm text-primary">Rp{order.total.toLocaleString('id-ID')}</span>
+                      </div>
+                      {(order.status === 'Dikirim') && (
+                        <Button 
+                          size="sm" 
+                          className="w-full mt-2 bg-primary/90 hover:bg-primary text-white h-8 text-xs"
+                          onClick={() => confirmOrder(order.id)}
+                        >
+                          Pesanan Diterima
+                        </Button>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                {(order.status === 'Dikirim') && (
-                  <Button 
-                    size="sm" 
-                    className="w-full mt-2 bg-primary/90 hover:bg-primary text-white h-8 text-xs"
-                    onClick={() => confirmOrder(order.id)}
-                  >
-                    Pesanan Diterima
-                  </Button>
-                )}
-              </div>
+              ))}
             </div>
           </div>
-        ))}
-          </div>
-        </div>
-      )}
+        ) : (
+           <div className="text-center py-8 text-muted-foreground bg-white rounded-xl border border-primary/10">
+             Tidak ada pesanan {orderFilter !== 'all' ? 'untuk periode ini' : ''}.
+           </div>
+        )}
+      </div>
 
       {/* Menu List */}
       <div className="bg-white rounded-xl border border-primary/10 shadow-sm overflow-hidden">
