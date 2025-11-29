@@ -1,0 +1,140 @@
+Buatkan saya sebuah website E-Preloved Fashion seperti Shopee. Website harus modern, responsif, rapi, dan punya fitur super lengkap. Gunakan HTML + CSS + JS atau full-stack sesuai kemampuanmu. Berikan output file terpisah (HTML, CSS, JS, backend jika ada) serta folder terstruktur.
+
+FITUR WAJIB:
+
+1. SISTEM AKUN (1 akun sebagai penjual + pembeli)
+- Register, login, verifikasi email dan nomor HP
+- Profil lengkap: avatar, username, alamat, bio, rating
+- Dashboard pembeli dan dashboard penjual
+- Satu akun bisa jual dan beli sekaligus
+
+2. FITUR PRODUK
+- Upload minimal 5 foto produk
+- Judul, kategori, subkategori, kondisi barang (90%-like new-dll)
+- Harga, diskon, variasi ukuran/warna
+- Stok, ongkir otomatis, ulasan & rating
+- Wishlist, like produk, laporan produk palsu
+
+3. FITUR PEMBAYARAN SUPER LENGKAP (WAJIB):
+A. E-WALLET:
+- GoPay, OVO, DANA, LinkAja
+- ShopeePay versi custom
+- i.Saku, Sakuku, Jenius Pay
+- Akulaku PayLater, Kredivo PayLater
+
+B. BANK TRANSFER & VA:
+- BCA, BNI, BRI, Mandiri VA
+- CIMB, Permata, Danamon, BSI, Maybank, BTN VA
+- Transfer manual + upload bukti
+
+C. KARTU KREDIT/DEBIT:
+- Visa, Mastercard, JCB, Amex
+- Cicilan 3/6/12 bulan
+- Cicilan 0% (opsional)
+
+D. PAYLATER:
+- PayLater custom
+- Kredivo, Akulaku, Indodana, GoPay Later
+
+E. MINIMARKET:
+- Indomaret
+- Alfamart, Alfamidi, Lawson, Dan+Dan
+
+F. SALDO DOMPET WEBSITE:
+- Top up via e-wallet, bank, minimarket
+- Withdraw ke bank
+- Riwayat transaksi
+- Split payment (saldo + metode lain)
+- Saldo tertunda (release ketika pesanan selesai)
+
+G. COD:
+- Sistem COD real-time, kurir dummy
+- Penjual bisa batasi lokasi COD
+
+H. QRIS:
+- QRIS Statis + Dinamis
+- Auto-verifikasi pembayaran
+
+I. CRYPTO (opsional):
+- Bitcoin, Ethereum, USDT, Binance Pay
+
+J. SISTEM PEMBAYARAN TAMBAHAN:
+- Voucher, cashback, promo kartu kredit
+- Split payment
+- Notifikasi pembayaran
+- Invoice PDF otomatis
+
+K. KEAMANAN PEMBAYARAN:
+- OTP
+- Enkripsi
+- 3D Secure
+- Anti-fraud
+
+4. FITUR PENGIRIMAN + LIVE TRACKING
+- Pilihan kurir (JNE, JNT, Sicepat dummy)
+- Nomor resi otomatis
+- Tracking: dijemput → perjalanan → sort → menuju alamat → diterima
+- Progress bar tracking
+
+5. PESANAN
+- Semua status pesanan
+- Tombol “Claim Pesanan Selesai”
+- Uang masuk ke penjual setelah pesanan selesai
+- Refund, retur, komplain
+- Notifikasi real-time
+
+6. CHAT REAL-TIME
+- Chat pembeli–penjual
+- Chat AI Assistant
+- Bisa kirim foto
+- Status pesan dibaca
+
+7. GAMIFIKASI (SEPERTI SHOPEE)
+- Koin reward setiap selesai transaksi
+- Level pengguna (Bronze–Platinum)
+- EXP dari transaksi
+- Cashback koin
+- Misi harian (login, beli, review, share)
+- Badge (Newbie, Trusted, Top Seller, Fast Responder)
+
+8. FITUR PENJUAL
+- Statistik penjualan
+- Grafik penjualan
+- Produk terlaris
+- Riwayat pendapatan
+- Voucher toko
+- CRUD produk
+- Toko tutup sementara
+
+9. KEAMANAN WEBSITE
+- Login aman JWT/session
+- Captcha
+- Enkripsi password
+- Anti spam & bot
+- Sistem banned user
+
+10. FITUR TAMBAHAN
+- Dark mode
+- Search filter lanjutan
+- Rekomendasi AI
+- Flash sale
+- Halaman event
+- Sistem afiliasi
+- Laporan bug
+
+11. UI/UX WAJIB
+- Clean, modern, responsif
+- Warna soft (ungu/pink/putih)
+- Navbar: Home, Kategori, Notifikasi, Chat, Keranjang, Profil
+- Card produk modern, animasi loading ringan
+
+12. OUTPUT YANG HARUS DIBERIKAN
+1. File HTML
+2. File CSS
+3. File JS
+4. File backend (jika full-stack)
+5. Dummy data produk & user
+6. Cara menjalankan di Replit
+7. Struktur folder rapi
+
+SELESAI.
