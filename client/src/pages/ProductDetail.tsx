@@ -1,4 +1,4 @@
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,12 +17,18 @@ import { useState } from "react";
 
 export default function ProductDetail() {
   const [match, params] = useRoute("/product/:id");
-  const { products } = useStore();
+  const { products, addToCart } = useStore();
   const product = products.find(p => p.id === params?.id);
   const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
+  const [location, setLocation] = useLocation();
 
   if (!product) return <div className="pt-20 text-center">Produk tidak ditemukan</div>;
+
+  const handleBuyNow = () => {
+    addToCart(product, selectedSize, quantity);
+    setLocation('/checkout');
+  };
 
   return (
     <div className="container mx-auto px-0 md:px-4 pt-0 md:pt-4 pb-24">
@@ -191,13 +197,28 @@ export default function ProductDetail() {
         <Button variant="outline" size="icon" className="shrink-0 border-primary text-primary">
           <MessageCircle className="w-5 h-5" />
         </Button>
-        <Button variant="outline" size="icon" className="shrink-0 border-primary text-primary">
+        <Button variant="outline" size="icon" className="shrink-0 border-primary text-primary" onClick={() => addToCart(product, selectedSize, quantity)}>
           <ShoppingCart className="w-5 h-5" />
         </Button>
-        <Button className="flex-1 bg-primary font-bold">
+        <Button className="flex-1 bg-primary font-bold" onClick={handleBuyNow}>
           Beli Sekarang
         </Button>
       </div>
+
+      {/* Desktop Action Buttons (inserted into the main column on desktop) */}
+       <div className="hidden md:flex items-center gap-4 mt-8">
+          <Button 
+            variant="outline" 
+            size="lg" 
+            className="flex-1 border-primary text-primary hover:bg-primary/10"
+            onClick={() => addToCart(product, selectedSize, quantity)}
+          >
+            <ShoppingCart className="w-5 h-5 mr-2" /> Masukkan Keranjang
+          </Button>
+          <Button size="lg" className="flex-1 font-bold shadow-lg shadow-primary/20" onClick={handleBuyNow}>
+            Beli Sekarang
+          </Button>
+       </div>
     </div>
   );
 }
