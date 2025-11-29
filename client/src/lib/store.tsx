@@ -9,6 +9,9 @@ interface UserProfile {
   memberLevel: string;
   walletBalance: number;
   coins: number;
+  address: string;
+  favorites: Product[];
+  lastViewed: Product[];
 }
 
 interface CartItem extends Product {
@@ -39,6 +42,10 @@ interface StoreContextType {
   clearCart: () => void;
   orders: Order[];
   createOrder: (paymentMethod: string) => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  toggleFavorite: (product: Product) => void;
+  addToLastViewed: (product: Product) => void;
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
@@ -52,18 +59,47 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     username: "@bellastyle",
     memberLevel: "Platinum Member",
     walletBalance: 1250000,
-    coins: 45200
+    coins: 45200,
+    address: "Jl. Kenangan Indah No. 24, Jakarta Selatan, DKI Jakarta 12430",
+    favorites: [],
+    lastViewed: []
   });
 
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const updateUser = (updates: Partial<UserProfile>) => {
     setUser(prev => ({ ...prev, ...updates }));
     toast({
       title: "Profil Diperbarui",
       description: "Perubahan profil berhasil disimpan.",
+    });
+  };
+
+  const toggleFavorite = (product: Product) => {
+    setUser(prev => {
+      const isFav = prev.favorites.some(p => p.id === product.id);
+      const newFavorites = isFav 
+        ? prev.favorites.filter(p => p.id !== product.id)
+        : [...prev.favorites, product];
+      
+      if (!isFav) {
+        toast({
+          title: "Ditambahkan ke Favorit",
+          description: `${product.title} telah ditambahkan ke wishlist.`,
+        });
+      }
+      
+      return { ...prev, favorites: newFavorites };
+    });
+  };
+
+  const addToLastViewed = (product: Product) => {
+    setUser(prev => {
+      const filtered = prev.lastViewed.filter(p => p.id !== product.id);
+      return { ...prev, lastViewed: [product, ...filtered].slice(0, 10) };
     });
   };
 
@@ -165,7 +201,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       user, updateUser, 
       products, addProduct, updateProduct, deleteProduct,
       cart, addToCart, removeFromCart, updateCartQuantity, clearCart,
-      orders, createOrder
+      orders, createOrder,
+      searchQuery, setSearchQuery,
+      toggleFavorite, addToLastViewed
     }}>
       {children}
     </StoreContext.Provider>
