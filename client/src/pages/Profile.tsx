@@ -40,15 +40,26 @@ export default function Profile() {
   const [username, setUsername] = useState(user.username);
   const [avatar, setAvatar] = useState(user.avatar);
   const [address, setAddress] = useState(user.address);
+  const [walletBalance, setWalletBalance] = useState(user.walletBalance.toString());
+  const [coins, setCoins] = useState(user.coins.toString());
   const [isEditOpen, setIsEditOpen] = useState(false);
 
   // State for view dialogs
   const [viewDialog, setViewDialog] = useState<'favorites' | 'lastViewed' | null>(null);
 
   const handleSave = () => {
-    updateUser({ name, username, avatar, address });
+    updateUser({ 
+      name, 
+      username, 
+      avatar, 
+      address,
+      walletBalance: parseInt(walletBalance) || 0,
+      coins: parseInt(coins) || 0
+    });
     setIsEditOpen(false);
   };
+
+  const { confirmOrder } = useStore();
 
   return (
     <div className="container mx-auto px-4 pb-24 md:pb-8 pt-6 space-y-6 bg-[#fdfbf7] min-h-screen">
@@ -93,6 +104,14 @@ export default function Profile() {
                   <div className="grid gap-2">
                     <Label htmlFor="avatar">URL Foto Profil</Label>
                     <Input id="avatar" value={avatar} onChange={(e) => setAvatar(e.target.value)} />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="wallet">Saldo Dompet (Rp)</Label>
+                    <Input id="wallet" type="number" value={walletBalance} onChange={(e) => setWalletBalance(e.target.value)} />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="coins">Koin Reward</Label>
+                    <Input id="coins" type="number" value={coins} onChange={(e) => setCoins(e.target.value)} />
                   </div>
                 </div>
                 <DialogFooter>
@@ -184,14 +203,23 @@ export default function Profile() {
                   <div className="flex-1">
                     <p className="font-bold font-display text-sm line-clamp-1 text-primary">{order.items[0].title}</p>
                     <p className="text-xs text-muted-foreground mt-1">{order.items.length > 1 ? `+ ${order.items.length - 1} produk lainnya` : `Variasi: ${order.items[0].selectedSize}`}</p>
-                    <div className="flex items-center justify-between pt-2 mt-1">
-                      <span className="text-xs text-muted-foreground">Total Belanja</span>
-                      <span className="font-bold text-sm text-primary">Rp{order.total.toLocaleString('id-ID')}</span>
-                    </div>
-                  </div>
+                <div className="flex items-center justify-between pt-2 mt-1">
+                  <span className="text-xs text-muted-foreground">Total Belanja</span>
+                  <span className="font-bold text-sm text-primary">Rp{order.total.toLocaleString('id-ID')}</span>
                 </div>
+                {(order.status === 'Dikirim') && (
+                  <Button 
+                    size="sm" 
+                    className="w-full mt-2 bg-primary/90 hover:bg-primary text-white h-8 text-xs"
+                    onClick={() => confirmOrder(order.id)}
+                  >
+                    Pesanan Diterima
+                  </Button>
+                )}
               </div>
-            ))}
+            </div>
+          </div>
+        ))}
           </div>
         </div>
       )}

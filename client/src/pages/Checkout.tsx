@@ -9,7 +9,8 @@ import {
   CreditCard, 
   Ticket, 
   ShieldCheck,
-  Truck
+  Truck,
+  Banknote
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useState } from "react";
@@ -22,11 +23,19 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function Checkout() {
   const { cart, user, createOrder } = useStore();
   const [location, setLocation] = useLocation();
   const [selectedPayment, setSelectedPayment] = useState("Saldo Saya");
+  const [selectedCourier, setSelectedCourier] = useState("J&T Express");
   const [isProcessing, setIsProcessing] = useState(false);
 
   const total = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
@@ -37,10 +46,36 @@ export default function Checkout() {
   const handlePayment = () => {
     setIsProcessing(true);
     setTimeout(() => {
-      createOrder(selectedPayment);
+      createOrder(selectedPayment, selectedCourier);
       setIsProcessing(false);
       setLocation('/profile');
     }, 2000);
+  };
+
+  const getPaymentLogo = (method: string) => {
+    // Simulate logos with styled text badges since we don't have actual SVGs
+    const colors: Record<string, string> = {
+      'BCA': 'bg-blue-600 text-white',
+      'Mandiri': 'bg-yellow-600 text-white',
+      'BNI': 'bg-teal-600 text-white',
+      'BRI': 'bg-blue-800 text-white',
+      'GoPay': 'bg-blue-400 text-white',
+      'OVO': 'bg-purple-600 text-white',
+      'DANA': 'bg-blue-500 text-white',
+      'ShopeePay': 'bg-orange-500 text-white',
+      'Visa': 'bg-blue-900 text-white font-serif italic',
+      'Mastercard': 'bg-red-600 text-white font-serif italic',
+      'Indomaret': 'bg-blue-600 text-red-500 bg-opacity-20 border border-blue-600',
+      'Alfamart': 'bg-red-600 text-white',
+    };
+
+    const style = colors[method] || 'bg-gray-200 text-gray-700';
+    
+    return (
+      <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${style}`}>
+        {method}
+      </span>
+    );
   };
 
   if (cart.length === 0) {
@@ -72,8 +107,8 @@ export default function Checkout() {
               Alamat Pengiriman
             </div>
             <div className="pl-7 text-sm space-y-1">
-              <p className="font-bold">{user.name} | (+62) 812-3456-7890</p>
-              <p className="text-muted-foreground">Jl. Sudirman No. 123, Jakarta Selatan, DKI Jakarta, 12190</p>
+              <p className="font-bold">{user.name} | {user.contactInfo?.phone || '(+62) 812-3456-7890'}</p>
+              <p className="text-muted-foreground">{user.address}</p>
             </div>
             <Separator />
             <Button variant="link" className="pl-7 h-auto p-0 text-xs">Ubah Alamat</Button>
@@ -99,12 +134,44 @@ export default function Checkout() {
                </div>
              ))}
              
-             <div className="p-4 bg-secondary/10 flex items-center justify-between text-sm">
-               <div className="flex items-center gap-2">
-                 <Truck className="w-4 h-4 text-primary" />
-                 <span>Opsi Pengiriman: <span className="font-bold">Reguler (J&T Express)</span></span>
+             <div className="p-4 bg-secondary/10 flex flex-col gap-4">
+               <div className="flex items-center justify-between">
+                 <div className="flex items-center gap-2 text-sm font-medium">
+                   <Truck className="w-4 h-4 text-primary" />
+                   Opsi Pengiriman
+                 </div>
+                 <Select value={selectedCourier} onValueChange={setSelectedCourier}>
+                   <SelectTrigger className="w-[200px] h-8 text-xs bg-white">
+                     <SelectValue placeholder="Pilih Kurir" />
+                   </SelectTrigger>
+                   <SelectContent>
+                     <SelectItem value="J&T Express">
+                       <div className="flex items-center gap-2">
+                         <span className="font-bold text-red-600">J&T</span> Express
+                       </div>
+                     </SelectItem>
+                     <SelectItem value="JNE Regular">
+                       <div className="flex items-center gap-2">
+                         <span className="font-bold text-blue-600">JNE</span> Regular
+                       </div>
+                     </SelectItem>
+                     <SelectItem value="SiCepat Halu">
+                       <div className="flex items-center gap-2">
+                         <span className="font-bold text-red-500">SiCepat</span> HALU
+                       </div>
+                     </SelectItem>
+                     <SelectItem value="Anteraja">
+                       <div className="flex items-center gap-2">
+                         <span className="font-bold text-purple-600">Anteraja</span> Reguler
+                       </div>
+                     </SelectItem>
+                   </SelectContent>
+                 </Select>
                </div>
-               <span className="font-bold">Rp{shippingCost.toLocaleString('id-ID')}</span>
+               <div className="flex justify-between text-sm pl-6">
+                  <span className="text-muted-foreground">Estimasi tiba 2-3 hari</span>
+                  <span className="font-bold">Rp{shippingCost.toLocaleString('id-ID')}</span>
+               </div>
              </div>
           </div>
 
@@ -128,7 +195,10 @@ export default function Checkout() {
                         <div className="flex items-center justify-between p-3 border rounded-lg cursor-pointer hover:bg-secondary/10">
                           <div className="flex items-center space-x-2">
                             <RadioGroupItem value="Saldo Saya" id="wallet" />
-                            <Label htmlFor="wallet" className="cursor-pointer">Saldo Saya (Rp{user.walletBalance.toLocaleString('id-ID')})</Label>
+                            <Label htmlFor="wallet" className="cursor-pointer flex items-center gap-2">
+                              <Banknote className="w-4 h-4 text-primary" />
+                              Saldo Saya (Rp{user.walletBalance.toLocaleString('id-ID')})
+                            </Label>
                           </div>
                         </div>
                         
@@ -139,7 +209,10 @@ export default function Checkout() {
                               <div key={method} className="flex items-center justify-between p-3 border rounded-lg cursor-pointer hover:bg-secondary/10">
                                 <div className="flex items-center space-x-2">
                                   <RadioGroupItem value={method} id={method} />
-                                  <Label htmlFor={method} className="cursor-pointer">{method}</Label>
+                                  <Label htmlFor={method} className="cursor-pointer flex items-center gap-2">
+                                    {getPaymentLogo(method)}
+                                    {method}
+                                  </Label>
                                 </div>
                               </div>
                             ))}
@@ -152,7 +225,10 @@ export default function Checkout() {
              </div>
              
              <div className="flex items-center justify-between p-3 bg-secondary/10 rounded-lg border border-primary/20">
-               <span className="font-medium text-primary">{selectedPayment}</span>
+               <div className="flex items-center gap-2">
+                 {selectedPayment !== 'Saldo Saya' && getPaymentLogo(selectedPayment)}
+                 <span className="font-medium text-primary">{selectedPayment}</span>
+               </div>
                {selectedPayment === 'Saldo Saya' && (
                  <span className="text-xs text-muted-foreground">Sisa saldo: Rp{(user.walletBalance - grandTotal).toLocaleString('id-ID')}</span>
                )}

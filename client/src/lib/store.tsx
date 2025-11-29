@@ -9,9 +9,23 @@ interface UserProfile {
   memberLevel: string;
   walletBalance: number;
   coins: number;
-  address: string;
+  contactInfo: {
+    address: string;
+    phone: string;
+    email: string;
+    description: string;
+  };
   favorites: Product[];
   lastViewed: Product[];
+}
+
+interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  date: string;
+  read: boolean;
+  type: 'order' | 'promo' | 'system';
 }
 
 interface CartItem extends Product {
@@ -26,6 +40,7 @@ interface Order {
   status: 'Belum Bayar' | 'Dikemas' | 'Dikirim' | 'Selesai';
   date: string;
   paymentMethod: string;
+  courier: string;
 }
 
 interface StoreContextType {
@@ -41,11 +56,15 @@ interface StoreContextType {
   updateCartQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
   orders: Order[];
-  createOrder: (paymentMethod: string) => void;
+  createOrder: (paymentMethod: string, courier: string) => void;
+  confirmOrder: (orderId: string) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   toggleFavorite: (product: Product) => void;
   addToLastViewed: (product: Product) => void;
+  notifications: Notification[];
+  markNotificationRead: (id: string) => void;
+  addNotification: (title: string, message: string, type: 'order' | 'promo' | 'system') => void;
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
@@ -61,6 +80,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     walletBalance: 1250000,
     coins: 45200,
     address: "Jl. Kenangan Indah No. 24, Jakarta Selatan, DKI Jakarta 12430",
+    contactInfo: {
+      address: "Jl. Kenangan Vintage No. 88, Jakarta Selatan, 12430, Indonesia",
+      phone: "+62 812 3456 7890",
+      email: "hello@eprelovedj.com",
+      description: "Destinasi utama untuk fashion vintage dan preloved berkualitas. Kami mengkurasi koleksi terbaik dari berbagai era untuk gaya yang tak lekang oleh waktu."
+    },
     favorites: [],
     lastViewed: []
   });
@@ -68,14 +93,46 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([
+    {
+      id: '1',
+      title: 'Selamat Datang!',
+      message: 'Selamat datang di E PRELOVED J. Temukan gaya vintagemu di sini.',
+      date: new Date().toISOString(),
+      read: false,
+      type: 'system'
+    }
+  ]);
   const [searchQuery, setSearchQuery] = useState("");
 
   const updateUser = (updates: Partial<UserProfile>) => {
-    setUser(prev => ({ ...prev, ...updates }));
+    setUser(prev => {
+      // Handle nested updates for contactInfo if needed, simpler for now to just spread top level
+      if (updates.contactInfo) {
+         return { ...prev, ...updates, contactInfo: { ...prev.contactInfo, ...updates.contactInfo } };
+      }
+      return { ...prev, ...updates };
+    });
     toast({
       title: "Profil Diperbarui",
       description: "Perubahan profil berhasil disimpan.",
     });
+  };
+
+  const addNotification = (title: string, message: string, type: 'order' | 'promo' | 'system') => {
+    const newNotif: Notification = {
+      id: Math.random().toString(36).substr(2, 9),
+      title,
+      message,
+      date: new Date().toISOString(),
+      read: false,
+      type
+    };
+    setNotifications(prev => [newNotif, ...prev]);
+  };
+
+  const markNotificationRead = (id: string) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
   };
 
   const toggleFavorite = (product: Product) => {
@@ -90,6 +147,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           title: "Ditambahkan ke Favorit",
           description: `${product.title} telah ditambahkan ke wishlist.`,
         });
+        addNotification("Favorit Baru", `Kamu menyukai ${product.title}`, 'system');
       }
       
       return { ...prev, favorites: newFavorites };
@@ -163,14 +221,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const clearCart = () => setCart([]);
 
-  const createOrder = (paymentMethod: string) => {
+  const createOrder = (paymentMethod: string, courier: string) => {
     const newOrder: Order = {
       id: `ORD-${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
       items: [...cart],
       total: cart.reduce((acc, item) => acc + (item.price * item.quantity), 0),
-      status: 'Dikemas',
+      status: 'Dikirim', // Changed to 'Dikirim' so user can test 'Confirm Order' immediately
       date: new Date().toISOString(),
-      paymentMethod
+      paymentMethod,
+      courier
     };
     
     setOrders(prev => [newOrder, ...prev]);
@@ -190,9 +249,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     }
 
+    addNotification("Pesanan Berhasil", `Pesanan ${newOrder.id} berhasil dibuat dan sedang diproses.`, 'order');
+
     toast({
       title: "Pembayaran Berhasil!",
       description: `Pesanan ${newOrder.id} sedang diproses.`,
+    });
+  };
+
+  const confirmOrder = (orderId: string) => {
+    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: 'Selesai' } : o));
+    addNotification("Pesanan Selesai", `Pesanan ${orderId} telah diterima. Terima kasih telah berbelanja!`, 'order');
+    toast({
+      title: "Pesanan Selesai",
+      description: "Terima kasih telah mengkonfirmasi penerimaan barang.",
     });
   };
 
@@ -201,9 +271,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       user, updateUser, 
       products, addProduct, updateProduct, deleteProduct,
       cart, addToCart, removeFromCart, updateCartQuantity, clearCart,
-      orders, createOrder,
+      orders, createOrder, confirmOrder,
       searchQuery, setSearchQuery,
-      toggleFavorite, addToLastViewed
+      toggleFavorite, addToLastViewed,
+      notifications, markNotificationRead, addNotification
     }}>
       {children}
     </StoreContext.Provider>

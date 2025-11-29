@@ -3,7 +3,7 @@ import { categories } from "@/lib/mockData";
 import ProductCard from "@/components/product/ProductCard";
 import * as Icons from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, Zap, Ticket, Truck, MapPin, Phone, Mail } from "lucide-react";
+import { ChevronRight, Zap, Ticket, Truck, MapPin, Phone, Mail, Edit } from "lucide-react";
 import { 
   Carousel, 
   CarouselContent, 
@@ -11,14 +11,39 @@ import {
   CarouselNext, 
   CarouselPrevious 
 } from "@/components/ui/carousel";
-
-// Import stock images directly for the carousel
-import vintageFashion from '@assets/stock_images/vintage_fashion_aest_b677b2a3.jpg';
-import vintageBag from '@assets/stock_images/vintage_leather_bag__b450725a.jpg';
-import vintageDress from '@assets/stock_images/vintage_classic_dres_e091675e.jpg';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { useState } from "react";
 
 export default function Home() {
-  const { products, searchQuery, setSearchQuery } = useStore();
+  const { products, searchQuery, setSearchQuery, user, updateUser } = useStore();
+  const [isFooterEditOpen, setIsFooterEditOpen] = useState(false);
+  
+  // Temp state for footer editing
+  const [footerAddress, setFooterAddress] = useState(user.contactInfo?.address || "");
+  const [footerPhone, setFooterPhone] = useState(user.contactInfo?.phone || "");
+  const [footerEmail, setFooterEmail] = useState(user.contactInfo?.email || "");
+  const [footerDesc, setFooterDesc] = useState(user.contactInfo?.description || "");
+
+  const handleFooterSave = () => {
+    updateUser({
+      contactInfo: {
+        address: footerAddress,
+        phone: footerPhone,
+        email: footerEmail,
+        description: footerDesc
+      }
+    });
+    setIsFooterEditOpen(false);
+  };
 
   const filteredProducts = products.filter(p => 
     p.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -33,9 +58,9 @@ export default function Home() {
           <Carousel className="w-full">
             <CarouselContent>
               {[
-                { img: vintageFashion, title: "Vintage Aesthetic Collection", subtitle: "Temukan gaya klasik yang abadi" },
-                { img: vintageBag, title: "Leather Goods & Accessories", subtitle: "Kualitas premium dari masa lalu" },
-                { img: vintageDress, title: "Classic Dresses Era 60s-90s", subtitle: "Elegan dan penuh cerita" }
+                { img: "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop", title: "Vintage Aesthetic Collection", subtitle: "Temukan gaya klasik yang abadi" },
+                { img: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=2069&auto=format&fit=crop", title: "Leather Goods & Accessories", subtitle: "Kualitas premium dari masa lalu" },
+                { img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=2083&auto=format&fit=crop", title: "Classic Dresses Era 60s-90s", subtitle: "Elegan dan penuh cerita" }
               ].map((item, index) => (
                 <CarouselItem key={index}>
                   <div className="relative aspect-[21/9] md:aspect-[2.5/1] flex items-center justify-center text-white overflow-hidden">
@@ -117,15 +142,47 @@ export default function Home() {
       </section>
 
       {/* Footer Section */}
-      <footer className="bg-primary text-primary-foreground mt-12 pt-12 pb-24 md:pb-12">
+      <footer className="bg-primary text-primary-foreground mt-12 pt-12 pb-24 md:pb-12 relative group/footer">
+        <div className="absolute top-4 right-4">
+           <Dialog open={isFooterEditOpen} onOpenChange={setIsFooterEditOpen}>
+             <DialogTrigger asChild>
+               <Button size="sm" variant="secondary" className="opacity-0 group-hover/footer:opacity-100 transition-opacity">
+                 <Edit className="w-4 h-4 mr-2" /> Edit Info Web
+               </Button>
+             </DialogTrigger>
+             <DialogContent>
+               <DialogHeader>
+                 <DialogTitle>Edit Informasi Website</DialogTitle>
+               </DialogHeader>
+               <div className="space-y-4 py-4">
+                 <div className="space-y-2">
+                   <Label>Deskripsi Singkat</Label>
+                   <Textarea value={footerDesc} onChange={(e) => setFooterDesc(e.target.value)} />
+                 </div>
+                 <div className="space-y-2">
+                   <Label>Alamat Kantor</Label>
+                   <Textarea value={footerAddress} onChange={(e) => setFooterAddress(e.target.value)} />
+                 </div>
+                 <div className="space-y-2">
+                   <Label>Nomor Telepon</Label>
+                   <Input value={footerPhone} onChange={(e) => setFooterPhone(e.target.value)} />
+                 </div>
+                 <div className="space-y-2">
+                   <Label>Email</Label>
+                   <Input value={footerEmail} onChange={(e) => setFooterEmail(e.target.value)} />
+                 </div>
+                 <Button onClick={handleFooterSave} className="w-full">Simpan Perubahan</Button>
+               </div>
+             </DialogContent>
+           </Dialog>
+        </div>
+
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
             <div className="space-y-4">
               <h3 className="text-2xl font-bold font-display">E PRELOVED J</h3>
               <p className="text-primary-foreground/80 leading-relaxed">
-                Destinasi utama untuk fashion vintage dan preloved berkualitas. 
-                Kami mengkurasi koleksi terbaik dari berbagai era untuk gaya yang tak lekang oleh waktu.
-                Sustainable fashion untuk masa depan yang lebih baik.
+                {user.contactInfo?.description}
               </p>
             </div>
             
@@ -134,19 +191,17 @@ export default function Home() {
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 mt-1 shrink-0" />
-                  <p className="text-primary-foreground/80">
-                    Jl. Kenangan Vintage No. 88<br />
-                    Jakarta Selatan, 12430<br />
-                    Indonesia
+                  <p className="text-primary-foreground/80 whitespace-pre-line">
+                    {user.contactInfo?.address}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="w-5 h-5 shrink-0" />
-                  <p className="text-primary-foreground/80">+62 812 3456 7890</p>
+                  <p className="text-primary-foreground/80">{user.contactInfo?.phone}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <Mail className="w-5 h-5 shrink-0" />
-                  <p className="text-primary-foreground/80">hello@eprelovedj.com</p>
+                  <p className="text-primary-foreground/80">{user.contactInfo?.email}</p>
                 </div>
               </div>
             </div>

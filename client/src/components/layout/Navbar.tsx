@@ -1,12 +1,20 @@
 import { Link, useLocation } from "wouter";
-import { Search, ShoppingCart, Bell, MessageCircle, Menu, User } from "lucide-react";
+import { Search, ShoppingCart, Bell, MessageCircle, Menu, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useStore } from "@/lib/store";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { format } from "date-fns";
 
 export default function Navbar() {
   const [location] = useLocation();
-  const { searchQuery, setSearchQuery, cart } = useStore();
+  const { searchQuery, setSearchQuery, cart, notifications, markNotificationRead } = useStore();
+  
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md shadow-sm">
@@ -45,9 +53,39 @@ export default function Navbar() {
           </Link>
           
           <div className="hidden md:flex">
-            <Button variant="ghost" size="icon" className="rounded-full hover:bg-primary/10 hover:text-primary">
-              <Bell className="h-5 w-5" />
-            </Button>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative rounded-full hover:bg-primary/10 hover:text-primary">
+                  <Bell className="h-5 w-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-destructive animate-pulse"></span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-80 p-0" align="end">
+                <div className="p-4 border-b font-bold text-primary">Notifikasi</div>
+                <div className="max-h-[300px] overflow-y-auto">
+                  {notifications.length > 0 ? (
+                    notifications.map((notif) => (
+                      <div 
+                        key={notif.id} 
+                        className={`p-4 border-b last:border-0 hover:bg-secondary/20 cursor-pointer transition-colors ${!notif.read ? 'bg-primary/5' : ''}`}
+                        onClick={() => markNotificationRead(notif.id)}
+                      >
+                        <div className="flex justify-between items-start mb-1">
+                           <h4 className="text-sm font-bold text-primary">{notif.title}</h4>
+                           {!notif.read && <div className="w-2 h-2 rounded-full bg-destructive shrink-0 mt-1.5"></div>}
+                        </div>
+                        <p className="text-xs text-muted-foreground mb-2">{notif.message}</p>
+                        <span className="text-[10px] text-muted-foreground/70">{format(new Date(notif.date), 'dd MMM HH:mm')}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="p-8 text-center text-muted-foreground text-sm">Tidak ada notifikasi</div>
+                  )}
+                </div>
+              </PopoverContent>
+            </Popover>
             <Button variant="ghost" size="icon" className="rounded-full hover:bg-primary/10 hover:text-primary">
               <MessageCircle className="h-5 w-5" />
             </Button>
