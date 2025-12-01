@@ -20,7 +20,7 @@ import {
   type Favorite,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -291,6 +291,35 @@ export class DatabaseStorage implements IStorage {
           eq(favorites.productId, productId)
         )
       );
+  }
+
+  // Stripe-related operations
+  async getStripeProduct(productId: string) {
+    const result = await db.execute(
+      sql`SELECT * FROM stripe.products WHERE id = ${productId}`
+    );
+    return result.rows[0] || null;
+  }
+
+  async listStripeProducts(active = true) {
+    const result = await db.execute(
+      sql`SELECT * FROM stripe.products WHERE active = ${active}`
+    );
+    return result.rows;
+  }
+
+  async getStripePrice(priceId: string) {
+    const result = await db.execute(
+      sql`SELECT * FROM stripe.prices WHERE id = ${priceId}`
+    );
+    return result.rows[0] || null;
+  }
+
+  async listStripePrices(active = true) {
+    const result = await db.execute(
+      sql`SELECT * FROM stripe.prices WHERE active = ${active}`
+    );
+    return result.rows;
   }
 }
 

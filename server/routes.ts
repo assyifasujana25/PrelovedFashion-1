@@ -363,5 +363,113 @@ export async function registerRoutes(
     }
   });
 
+  // Stripe payment routes
+  const stripeServiceModule = await import('./stripeService');
+  const stripeClientModule = await import('./stripeClient');
+  const { db: dbInstance } = await import('./db');
+  const stripeService = stripeServiceModule.stripeService;
+  const getStripePublishableKey = stripeClientModule.getStripePublishableKey;
+
+  app.get('/api/stripe/config', async (req, res) => {
+    try {
+      const publishableKey = await getStripePublishableKey();
+      res.json({ publishableKey });
+    } catch (error) {
+      console.error("Error fetching Stripe config:", error);
+      res.status(500).json({ message: "Failed to fetch Stripe configuration" });
+    }
+  });
+
+  app.post('/api/stripe/create-payment-intent', isAuthenticated, async (req: any, res) => {
+    try {
+      const { amount } = req.body;
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+
+      // Create or get Stripe customer
+      let customerId = user?.stripeCustomerId;
+      if (!customerId && user?.email) {
+        const customer = await stripeService.createCustomer(user.email, userId);
+        await storage.updateUser(userId, { stripeCustomerId: customer.id });
+        customerId = customer.id;
+      }
+
+      const paymentIntent = await stripeService.createPaymentIntent(
+        amount,
+        'idr',
+        customerId
+      );
+
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error) {
+      console.error("Error creating payment intent:", error);
+      res.status(500).json({ message: "Failed to create payment intent" });
+    }
+  });
+
+  app.post('/api/stripe/checkout', isAuthenticated, async (req: any, res) => {
+    try {
+      const { orderId } = req.body;
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+
+      // Get order
+      const order = await storage.getOrder(orderId);
+      if (!order || order.userId !== userId) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      // Create or get Stripe customer
+      let customerId = user?.stripeCustomerId;
+      if (!customerId && user?.email) {
+        const customer = await stripeService.createCustomer(user.email, userId);
+        await storage.updateUser(userId, { stripeCustomerId: customer.id });
+        customerId = customer.id;
+      }
+
+      // Update order with Stripe intent
+      const paymentIntent = await stripeService.createPaymentIntent(
+        Math.round(parseFloat(order.total) * 100),
+        'idr',
+        customerId
+      );
+
+      await storage.updateOrderStatus(orderId, 'Menunggu Pembayaran');
+      
+      // Store payment intent ID in order
+      await dbInstance.execute(
+        sql`UPDATE orders SET stripe_payment_intent_id = ${paymentIntent.id} WHERE id = ${orderId}`
+      );
+
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        paymentIntentId: paymentIntent.id 
+      });
+    } catch (error) {
+      console.error("Error creating checkout session:", error);
+      res.status(500).json({ message: "Failed to create checkout session" });
+    }
+  });
+
+  app.get('/api/stripe/products', async (req, res) => {
+    try {
+      const products = await storage.listStripeProducts();
+      res.json({ data: products });
+    } catch (error) {
+      console.error("Error fetching Stripe products:", error);
+      res.status(500).json({ message: "Failed to fetch products" });
+    }
+  });
+
+  app.get('/api/stripe/prices', async (req, res) => {
+    try {
+      const prices = await storage.listStripePrices();
+      res.json({ data: prices });
+    } catch (error) {
+      console.error("Error fetching Stripe prices:", error);
+      res.status(500).json({ message: "Failed to fetch prices" });
+    }
+  });
+
   return httpServer;
 }

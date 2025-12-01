@@ -38,6 +38,8 @@ export const users = pgTable("users", {
   coins: integer("coins").default(0),
   address: text("address"),
   phone: varchar("phone"),
+  stripeCustomerId: varchar("stripe_customer_id"),
+  stripeSubscriptionId: varchar("stripe_subscription_id"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
