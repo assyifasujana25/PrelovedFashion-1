@@ -66,6 +66,9 @@ interface StoreContextType {
   notifications: Notification[];
   markNotificationRead: (id: string) => void;
   addNotification: (title: string, message: string, type: 'order' | 'promo' | 'system') => void;
+  logout: () => void;
+  language: 'id' | 'en';
+  setLanguage: (lang: 'id' | 'en') => void;
 }
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
@@ -73,7 +76,7 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   
-  const [user, setUser] = useState<UserProfile>({
+  const defaultUser = {
     name: "Bella Fashionista",
     avatar: "https://github.com/shadcn.png",
     username: "@bellastyle",
@@ -89,11 +92,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     favorites: [],
     lastViewed: []
+  };
+
+  // Initialize user from localStorage if available
+  const [user, setUser] = useState<UserProfile>(() => {
+    const savedUser = localStorage.getItem('user_profile');
+    return savedUser ? JSON.parse(savedUser) : defaultUser;
   });
+
+  // Save user to localStorage whenever it changes
+  React.useEffect(() => {
+    localStorage.setItem('user_profile', JSON.stringify(user));
+  }, [user]);
 
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [language, setLanguage] = useState<'id' | 'en'>('id'); // Language state
+
   const [notifications, setNotifications] = useState<Notification[]>([
     {
       id: '1',
@@ -105,6 +121,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   ]);
   const [searchQuery, setSearchQuery] = useState("");
+
+  const logout = () => {
+    localStorage.removeItem('user_profile');
+    // Reset to default user but maybe empty or guest? 
+    // For now, let's just reload the page to reset state or set to null if we handled null users.
+    // But the type is UserProfile, not UserProfile | null. 
+    // So let's just reset to a "Guest" state or the default user.
+    // The request says "log out automatically", usually means redirect to login or clear session.
+    // Since we are mocking, let's redirect to auth page.
+    window.location.href = '/auth';
+  };
 
   const updateUser = (updates: Partial<UserProfile>) => {
     setUser(prev => {
@@ -275,7 +302,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       orders, createOrder, confirmOrder,
       searchQuery, setSearchQuery,
       toggleFavorite, addToLastViewed,
-      notifications, markNotificationRead, addNotification
+      notifications, markNotificationRead, addNotification,
+      logout, language, setLanguage
     }}>
       {children}
     </StoreContext.Provider>

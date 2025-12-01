@@ -67,7 +67,7 @@ export default function Home() {
           <Carousel className="w-full">
             <CarouselContent>
               {[
-                { img: "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop", title: "Vintage Aesthetic Collection", subtitle: "Temukan gaya klasik yang abadi" },
+                { img: "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop", title: "Setiap produk preloved di sini punya cerita", subtitle: "Berikan kehidupan kedua pada barang yang layak dipakai kembali Hemat, ramah lingkungan, dan tetap stylish hanya di E PRELOVED J" },
                 { img: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?q=80&w=2069&auto=format&fit=crop", title: "Leather Goods & Accessories", subtitle: "Kualitas premium dari masa lalu" },
                 { img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=2083&auto=format&fit=crop", title: "Classic Dresses Era 60s-90s", subtitle: "Elegan dan penuh cerita" }
               ].map((item, index) => (
@@ -212,20 +212,20 @@ export default function Home() {
             <div className="space-y-4">
               <h3 className="text-xl font-bold font-display">Hubungi Kami</h3>
               <div className="space-y-3">
-                <div className="flex items-start gap-3">
+                <a href={`https://maps.google.com/?q=${encodeURIComponent(user.contactInfo?.address || "")}`} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 hover:text-primary-foreground/70 transition-colors">
                   <MapPin className="w-5 h-5 mt-1 shrink-0" />
                   <p className="text-primary-foreground/80 whitespace-pre-line">
                     {user.contactInfo?.address}
                   </p>
-                </div>
-                <div className="flex items-center gap-3">
+                </a>
+                <a href={`tel:${user.contactInfo?.phone}`} className="flex items-center gap-3 hover:text-primary-foreground/70 transition-colors">
                   <Phone className="w-5 h-5 shrink-0" />
                   <p className="text-primary-foreground/80">{user.contactInfo?.phone}</p>
-                </div>
-                <div className="flex items-center gap-3">
+                </a>
+                <a href={`mailto:${user.contactInfo?.email}`} className="flex items-center gap-3 hover:text-primary-foreground/70 transition-colors">
                   <Mail className="w-5 h-5 shrink-0" />
                   <p className="text-primary-foreground/80">{user.contactInfo?.email}</p>
-                </div>
+                </a>
               </div>
             </div>
 

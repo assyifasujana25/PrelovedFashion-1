@@ -16,6 +16,7 @@ import NotFound from "@/pages/not-found";
 import StoreProfile from "@/pages/StoreProfile";
 import Chat from "@/pages/Chat";
 import { StoreProvider } from "@/lib/store";
+import { ThemeProvider } from "@/components/theme-provider";
 
 function Router() {
   const [location] = useLocation();
@@ -49,12 +50,14 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <StoreProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </StoreProvider>
+      <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
+        <StoreProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </StoreProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
